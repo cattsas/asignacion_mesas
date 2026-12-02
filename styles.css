@@ -92,17 +92,23 @@ h1 { font-size: 20px; font-weight: 800; margin: 4px 0 8px; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Resultado: número de mesa */
+/* Resultado: número de equipo */
 .resultado { text-align: center; }
+.resultado .micro { font-size: 16px; letter-spacing: 1px; }
 .mesa-num {
-  font-size: 96px; font-weight: 800; line-height: 1; color: var(--green-700);
-  margin: 8px 0 4px;
+  font-size: 160px; font-weight: 800; line-height: 1; color: var(--green-700);
+  margin: 12px 0 8px;
 }
-.saludo { font-size: 20px; font-weight: 800; color: var(--green-700); }
+.persona { font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--ink-900); margin-bottom: 12px; overflow-wrap: anywhere; }
+.resultado .aviso { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-600); }
+.saludo { font-size: 30px; font-weight: 800; color: var(--green-700); }
 .pill {
-  display: inline-block; padding: 4px 12px; border-radius: var(--r-pill);
-  font-size: 12px; font-weight: 700; background: #e7f5ee; color: var(--ok);
+  display: inline-block; padding: 6px 18px; border-radius: var(--r-pill);
+  font-size: 18px; font-weight: 700; background: #e7f5ee; color: var(--ok);
 }
+.resultado .meta { font-size: 16px; line-height: 1.5; }
+.resultado .enlace { font-size: 15px; }
+.resultado .btn.secondary { min-height: 44px; font-size: 16px; padding: 0 24px; }
 .reveal { animation: reveal 250ms var(--ease) both; }
 @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -171,6 +177,13 @@ input[type=password], input[type=text], input[type=search] {
 .field { margin-bottom: 16px; }
 .field label { display: block; margin-bottom: 4px; }
 .field input { font-size: 16px; }
+
+.enlace {
+  margin-top: 12px; padding: 6px 8px; background: none; border: 0; border-radius: var(--r-ctl);
+  color: var(--green-700); font: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
+.enlace:hover { color: var(--green-600); }
+.enlace:focus-visible { outline: 2px solid rgba(30, 82, 40, .45); outline-offset: 2px; }
 
 /* Modal */
 .modal {

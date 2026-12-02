@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Panel de mesas</title>
+  <title>Panel de equipos</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar"><img class="logo" src="logo.png" alt="CATA"><span class="sub">Panel de mesas</span></header>
+  <header class="topbar"><img class="logo" src="logo.png" alt="CATA"><span class="sub">Panel de equipos</span></header>
   <main class="wide">
     <section class="card" id="login" style="max-width:360px;margin:12vh auto 0;text-align:center">
       <div class="micro">Acceso</div>
@@ -30,7 +30,7 @@
       </div>
       <div class="kpis">
         <div class="kpi"><div class="micro">Total asignados</div><div class="v" id="total">0</div></div>
-        <div class="kpi"><div class="micro">Promedio por mesa</div><div class="v" id="prom">0</div></div>
+        <div class="kpi"><div class="micro">Promedio por equipo</div><div class="v" id="prom">0</div></div>
       </div>
       <div class="mesas" id="mesas"></div>
       <div class="row noprint">
@@ -56,7 +56,7 @@
     const $ =(id) => document.getElementById(id);
     let key = sessionStorage.getItem('admin_key') || '';
     let timer;
-    const CAPACIDAD = 10; // integrantes por mesa = 100%
+    const CAPACIDAD = 10; // integrantes por equipo = 100%
     // Los nombres los escriben los invitados: se escapan antes de insertarlos en el HTML.
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -68,7 +68,7 @@
       $('prom').textContent = (d.total / d.mesas.length).toLocaleString('es-AR', { maximumFractionDigits: 1 });
       $('mesas').innerHTML = d.mesas.map((m) => `
         <div class="mesa${m.personas >= CAPACIDAD ? ' completa' : ''}">
-          <div class="micro">Mesa${m.personas >= CAPACIDAD ? ' · completa' : ''}</div>
+          <div class="micro">Equipo${m.personas >= CAPACIDAD ? ' · completo' : ''}</div>
           <div class="n">${m.mesa}</div>
           <div class="meta">${m.personas.toLocaleString('es-AR')} / ${CAPACIDAD} personas</div>
           <div class="bar"><i style="transform:scaleX(${Math.min(1, m.personas / CAPACIDAD)})"></i></div>          <ul class="integrantes">${m.integrantes.length
@@ -116,7 +116,7 @@
         const actual = hits[idx];
         actual.classList.add('actual');
         const mesa = actual.closest('.mesa').querySelector('.n').textContent;
-        info.textContent = `${idx + 1} de ${hits.length} · Mesa ${mesa}`;
+        info.textContent = `${idx + 1} de ${hits.length} · Equipo ${mesa}`;
         if (ir) actual.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
       $('buscar-prev').disabled = $('buscar-next').disabled = hits.length < 2;
@@ -145,7 +145,7 @@
     $('mesas').addEventListener('click', async (e) => {
       const b = e.target.closest('.quitar');
       if (!b) return;
-      if (!(await confirmar('¿Eliminar a ' + b.dataset.nombre + '?', 'Se quita de su mesa y podrá volver a registrarse.'))) return;
+      if (!(await confirmar('¿Eliminar a ' + b.dataset.nombre + '?', 'Se quita de su equipo y podrá volver a registrarse.'))) return;
       b.disabled = true;
       await fetch('/api/admin?accion=eliminar', {
         method: 'POST',

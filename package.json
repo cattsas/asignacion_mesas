@@ -2,7 +2,7 @@
   "name": "asignacion-mesas",
   "version": "1.0.0",
   "private": true,
-  "description": "Asignación aleatoria de mesas por QR para la despedida del año",
+  "description": "Asignación aleatoria de equipos por QR para la despedida del año",
   "dependencies": {
     "@upstash/redis": "^1.34.0"
   }

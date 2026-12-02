@@ -44,7 +44,7 @@ async function version() {
   return Number((await redis.get('ver')) || 0);
 }
 
-// Máximo de personas por mesa. Por defecto 10; CUPO_MAX=0 desactiva el límite.
+// Máximo de personas por equipo. Por defecto 10; CUPO_MAX=0 desactiva el límite.
 const n = Number(process.env.CUPO_MAX);
 const CUPO = process.env.CUPO_MAX === undefined || process.env.CUPO_MAX === '' || Number.isNaN(n) ? 10 : n;
 

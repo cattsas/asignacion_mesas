@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tu mesa – Despedida del año</title>
+  <title>Tu equipo – Despedida del año</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
     <section class="card" id="inicio" style="text-align:center">
       <div class="micro">Despedida del año</div>
       <h1>¡Bienvenido/a!</h1>
-      <p class="body">Completá tus datos y tocá el botón para descubrir en qué mesa te toca sentarte esta noche.</p>
+      <p class="body">Completá tus datos y tocá el botón para descubrir en qué equipo te toca esta noche.</p>
       <div class="field">
         <label for="nombre" class="micro">Nombre</label>
         <input type="text" id="nombre" autocomplete="given-name" maxlength="50" required>
@@ -26,18 +26,20 @@
         <input type="text" id="apellido" autocomplete="family-name" maxlength="50" required>
       </div>
       <button class="btn" id="btn" type="button" disabled>
-        <span id="btn-txt">Descubrir mi mesa</span>
+        <span id="btn-txt">Descubrir mi equipo</span>
       </button>
       <div class="msg error" id="error" role="alert" hidden></div>
     </section>
 
     <section class="card resultado reveal" id="resultado" hidden aria-live="polite">
-      <div class="micro">Tu mesa</div>
+      <div class="persona" id="persona"></div>
+      <div class="micro">Tu equipo</div>
       <div class="mesa-num" id="mesa-num">–</div>
-      <span class="pill" id="pill">Mesa asignada</span>
+      <span class="pill" id="pill">Equipo asignado</span>
       <p class="meta" style="margin-top:16px">
-        Guardá tu número. Si volvés a escanear el QR desde este celular, verás la misma mesa.
+        Guardá tu número. Si volvés a escanear el QR desde este celular, verás el mismo equipo.
       </p>
+      <p class="meta aviso">Por cualquier error en el ingreso, consultar a la organización.</p>
     </section>
 
     <section class="card resultado reveal" id="diversion" hidden style="margin-top:16px">
@@ -48,8 +50,8 @@
 
   <dialog class="modal" id="modal-llenas" aria-labelledby="modal-titulo">
     <div class="micro">Aviso</div>
-    <h2 id="modal-titulo">Mesas completas</h2>
-    <p class="body">Todas las mesas están completas. Acercate a la organización.</p>
+    <h2 id="modal-titulo">Equipos completos</h2>
+    <p class="body">Todos los equipos están completos. Acercate a la organización.</p>
     <button class="btn" id="modal-cerrar" type="button">Entendido</button>
   </dialog>
 

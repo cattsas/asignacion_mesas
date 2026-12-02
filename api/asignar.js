@@ -1,9 +1,9 @@
 const crypto = require('crypto');
 const { redis, MESAS, CUPO, version } = require('./_redis');
 
-// Atómico: devuelve la mesa existente o elige al azar entre las menos ocupadas.
+// Atómico: devuelve el equipo existente o elige al azar entre los menos ocupados.
 // KEYS[1]=asignacion  KEYS[2]=hash de conteos
-// ARGV[1]=cupo (0 = sin límite)  ARGV[2]=entero aleatorio  ARGV[3]=cantidad de mesas
+// ARGV[1]=cupo (0 = sin límite)  ARGV[2]=entero aleatorio  ARGV[3]=cantidad de equipos
 const LUA = `
 local m = redis.call('GET', KEYS[1])
 if m then return {tonumber(m), 0} end
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
     // GET: solo consulta, nunca asigna.
     if (req.method === 'GET') {
       const m = await redis.get(kAsig);
-      return m ? res.json({ mesa: Number(m), nueva: false }) : res.status(404).json({ error: 'sin mesa' });
+      return m ? res.json({ mesa: Number(m), nueva: false }) : res.status(404).json({ error: 'sin equipo' });
     }
     if (req.method !== 'POST') return res.status(405).end();
 
@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
     const [mesa, nueva] = await redis.eval(
       LUA, [kAsig, `v${v}:conteos`], [cupo, crypto.randomInt(0, 1_000_000), MESAS]
     );
-    if (!mesa) return res.status(409).json({ error: 'mesas completas' });
+    if (!mesa) return res.status(409).json({ error: 'equipos completos' });
     if (Number(nueva) === 1) {
       await redis.hset(`v${v}:personas`, { [token]: JSON.stringify({ nombre, apellido, mesa: Number(mesa) }) });
     }
