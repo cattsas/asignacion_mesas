@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel de mesas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar"><img class="logo" src="logo.png" alt="CATA"><span class="sub">Panel de mesas</span></header>
+  <main class="wide">
+    <section class="card" id="login" style="max-width:360px;margin:12vh auto 0;text-align:center">
+      <div class="micro">Acceso</div>
+      <h1>Clave de organización</h1>
+      <input type="password" id="key" placeholder="Clave" autocomplete="current-password">
+      <div class="row"><button class="btn" id="entrar" type="button">Entrar</button></div>
+      <div class="msg error" id="err" hidden></div>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="buscador noprint">
+        <label for="buscar" class="buscar-label">Buscar</label>
+        <input type="search" id="buscar" placeholder="Nombre o apellido" autocomplete="off">
+        <div class="buscar-nav">
+          <button class="flecha" id="buscar-prev" type="button" aria-label="Resultado anterior" disabled>◀</button>
+          <div class="meta" id="buscar-info" aria-live="polite"></div>
+          <button class="flecha" id="buscar-next" type="button" aria-label="Resultado siguiente" disabled>▶</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="micro">Total asignados</div><div class="v" id="total">0</div></div>
+        <div class="kpi"><div class="micro">Promedio por mesa</div><div class="v" id="prom">0</div></div>
+      </div>
+      <div class="mesas" id="mesas"></div>
+      <div class="row noprint">
+        <a class="btn secondary" href="qr.html">Ver / imprimir QR</a>
+        <button class="btn danger" id="reset" type="button">Reiniciar evento</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="modal" id="modal-confirmar" aria-labelledby="c-titulo">
+    <form method="dialog">
+      <div class="micro">Confirmar</div>
+      <h2 id="c-titulo"></h2>
+      <p class="body" id="c-texto"></p>
+      <div class="modal-acciones">
+        <button class="btn secondary" value="no" autofocus>No</button>
+        <button class="btn danger" value="si">Sí</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const $ =(id) => document.getElementById(id);
+    let key = sessionStorage.getItem('admin_key') || '';
+    let timer;
+    const CAPACIDAD = 10; // integrantes por mesa = 100%
+    // Los nombres los escriben los invitados: se escapan antes de insertarlos en el HTML.
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function cargar() {
+      const r = await fetch('/api/admin', { headers: { 'x-admin-key': key } });
+      if (r.status === 401) { sessionStorage.removeItem('admin_key'); clearInterval(timer); return false; }
+      const d = await r.json();
+      $('total').textContent = d.total.toLocaleString('es-AR');
+      $('prom').textContent = (d.total / d.mesas.length).toLocaleString('es-AR', { maximumFractionDigits: 1 });
+      $('mesas').innerHTML = d.mesas.map((m) => `
+        <div class="mesa${m.personas >= CAPACIDAD ? ' completa' : ''}">
+          <div class="micro">Mesa${m.personas >= CAPACIDAD ? ' · completa' : ''}</div>
+          <div class="n">${m.mesa}</div>
+          <div class="meta">${m.personas.toLocaleString('es-AR')} / ${CAPACIDAD} personas</div>
+          <div class="bar"><i style="transform:scaleX(${Math.min(1, m.personas / CAPACIDAD)})"></i></div>          <ul class="integrantes">${m.integrantes.length
+            ? m.integrantes.map((p) => `<li><span>${esc(p.apellido)}, ${esc(p.nombre)}</span>
+                <button class="quitar" type="button" data-id="${esc(p.id)}" data-nombre="${esc(p.nombre + ' ' + p.apellido)}"
+                  aria-label="Eliminar a ${esc(p.nombre + ' ' + p.apellido)}" title="Eliminar">×</button></li>`).join('')
+            : '<li class="vacio">Sin integrantes todavía</li>'}</ul>
+        </div>`).join('');
+      marcar(false);
+      return true;
+    }
+
+    // Modal Sí / No. Esc o "No" = false. Los textos van con textContent (no interpretan HTML).
+    function confirmar(titulo, texto) {
+      return new Promise((resolve) => {
+        const d = $('modal-confirmar');
+        $('c-titulo').textContent = titulo;
+        $('c-texto').textContent = texto;
+        d.returnValue = '';
+        d.addEventListener('close', () => resolve(d.returnValue === 'si'), { once: true });
+        d.showModal();
+      });
+    }
+
+    // Búsqueda: marca coincidencias y lleva la vista hasta la persona (sin filtrar las demás).
+    const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[,]/g, ' ').replace(/\s+/g, ' ').trim();
+    let hits = [], idx = 0;
+
+    function marcar(ir) {
+      const palabras = norm($('buscar').value).split(' ').filter(Boolean);
+      hits = [];
+      document.querySelectorAll('.integrantes li:not(.vacio)').forEach((li) => {
+        const t = norm(li.firstElementChild.textContent);
+        const ok = palabras.length > 0 && palabras.every((w) => t.includes(w));
+        li.classList.toggle('hit', ok);
+        li.classList.remove('actual');
+        if (ok) hits.push(li);
+      });
+      if (ir) idx = 0;
+      if (idx >= hits.length) idx = 0;
+      const info = $('buscar-info');
+      if (!palabras.length) info.textContent = '';
+      else if (!hits.length) info.textContent = 'Sin resultados';
+      else {
+        const actual = hits[idx];
+        actual.classList.add('actual');
+        const mesa = actual.closest('.mesa').querySelector('.n').textContent;
+        info.textContent = `${idx + 1} de ${hits.length} · Mesa ${mesa}`;
+        if (ir) actual.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      $('buscar-prev').disabled = $('buscar-next').disabled = hits.length < 2;
+    }
+
+    function mover(delta) {
+      if (hits.length < 2) return;
+      idx = (idx + delta + hits.length) % hits.length;
+      marcar(false);
+      hits[idx].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
+    $('buscar').addEventListener('input', () => marcar(true));
+    $('buscar-prev').addEventListener('click', () => mover(-1));
+    $('buscar-next').addEventListener('click', () => mover(1));
+
+    async function entrar() {
+      key = $('key').value || key;
+      sessionStorage.setItem('admin_key', key);
+      if (await cargar()) {
+        $('login').hidden = true; $('panel').hidden = false;
+        clearInterval(timer); timer = setInterval(cargar, 5000);
+      } else { $('err').textContent = 'Clave incorrecta.'; $('err').hidden = false; }
+    }
+
+    $('mesas').addEventListener('click', async (e) => {
+      const b = e.target.closest('.quitar');
+      if (!b) return;
+      if (!(await confirmar('¿Eliminar a ' + b.dataset.nombre + '?', 'Se quita de su mesa y podrá volver a registrarse.'))) return;
+      b.disabled = true;
+      await fetch('/api/admin?accion=eliminar', {
+        method: 'POST',
+        headers: { 'x-admin-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: b.dataset.id }),
+      });
+      cargar();
+    });
+
+    $('entrar').addEventListener('click', entrar);
+    $('key').addEventListener('keydown', (e) => e.key === 'Enter' && entrar());
+    $('reset').addEventListener('click', async () => {
+      if (!(await confirmar('¿Reiniciar el evento?', 'Se borran todas las asignaciones.'))) return;
+      await fetch('/api/admin?accion=reset', { method: 'POST', headers: { 'x-admin-key': key } });
+      cargar();
+    });
+    if (key) entrar();
+  </script>
+</body>
+</html>

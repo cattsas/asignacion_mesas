@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>QR – Despedida del año</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+</head>
+<body>
+  <header class="topbar"><img class="logo" src="logo.png" alt="CATA"><span class="sub">Despedida del año</span></header>
+  <main>
+    <section class="card" style="text-align:center">
+      <div class="micro">Escaneá para conocer tu mesa</div>
+      <h1>Despedida del año</h1>
+      <div id="qr" style="margin:16px auto;width:280px"></div>
+      <div class="row noprint" style="justify-content:center">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const url = location.origin + '/';
+    const q = qrcode(0, 'M');
+    q.addData(url); q.make();
+    document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  </script>
+</body>
+</html>

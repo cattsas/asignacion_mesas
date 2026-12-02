@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu mesa – Despedida del año</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="logo.png" alt="CATA – Cooperativa Agraria de Tres Arroyos">
+    <span class="sub">Despedida del año</span>
+  </header>
+
+  <main>
+    <section class="card" id="inicio" style="text-align:center">
+      <div class="micro">Despedida del año</div>
+      <h1>¡Bienvenido/a!</h1>
+      <p class="body">Completá tus datos y tocá el botón para descubrir en qué mesa te toca sentarte esta noche.</p>
+      <div class="field">
+        <label for="nombre" class="micro">Nombre</label>
+        <input type="text" id="nombre" autocomplete="given-name" maxlength="50" required>
+      </div>
+      <div class="field">
+        <label for="apellido" class="micro">Apellido</label>
+        <input type="text" id="apellido" autocomplete="family-name" maxlength="50" required>
+      </div>
+      <button class="btn" id="btn" type="button" disabled>
+        <span id="btn-txt">Descubrir mi mesa</span>
+      </button>
+      <div class="msg error" id="error" role="alert" hidden></div>
+    </section>
+
+    <section class="card resultado reveal" id="resultado" hidden aria-live="polite">
+      <div class="micro">Tu mesa</div>
+      <div class="mesa-num" id="mesa-num">–</div>
+      <span class="pill" id="pill">Mesa asignada</span>
+      <p class="meta" style="margin-top:16px">
+        Guardá tu número. Si volvés a escanear el QR desde este celular, verás la misma mesa.
+      </p>
+    </section>
+
+    <section class="card resultado reveal" id="diversion" hidden style="margin-top:16px">
+      <div class="saludo">¡Que te diviertas!</div>
+      <button class="btn secondary" id="salir" type="button" style="margin-top:16px">Salir</button>
+    </section>
+  </main>
+
+  <dialog class="modal" id="modal-llenas" aria-labelledby="modal-titulo">
+    <div class="micro">Aviso</div>
+    <h2 id="modal-titulo">Mesas completas</h2>
+    <p class="body">Todas las mesas están completas. Acercate a la organización.</p>
+    <button class="btn" id="modal-cerrar" type="button">Entendido</button>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
