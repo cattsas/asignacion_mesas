@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { redis, MESAS, CUPO, version } = require('./_redis');
+const { grupoDe } = require('./_reglas');
 
 function claveValida(k) {
   const esperada = process.env.ADMIN_KEY || '';
@@ -31,6 +32,8 @@ module.exports = async (req, res) => {
       if (await redis.hdel(`v${v}:personas`, id)) {
         await redis.del(`v${v}:asig:${id}`);
         await redis.hincrby(`v${v}:conteos`, String(p.mesa), -1);
+        const g = grupoDe(p.apellido);
+        if (g) await redis.hincrby(`v${v}:grupos`, `${p.mesa}:${g}`, -1);
       }
       return res.json({ ok: true });
     }

@@ -15,15 +15,22 @@ function crearFake() {
     async del(k) { return kv.delete(k) ? 1 : 0; },
     async hincrby(k, f, n) { const h = kv.get(k) || {}; h[f] = Number(h[f] || 0) + n; kv.set(k, h); return h[f]; },
     // Misma lógica que el script Lua de asignar.js
-    async eval(_script, [kAsig, kConteos], [cupo, aleatorio, n]) {
+    async eval(_script, [kAsig, kConteos, kGrupos], [cupo, aleatorio, n, g]) {
       if (kv.has(kAsig)) return [Number(kv.get(kAsig)), 0];
       const h = kv.get(kConteos) || {};
+      const gr = kv.get(kGrupos) || {};
+      const otro = g === 'A' ? 'B' : g === 'B' ? 'A' : '';
       const counts = Array.from({ length: n }, (_, i) => Number(h[i + 1] || 0));
-      const min = Math.min(...counts);
-      if (cupo > 0 && min >= cupo) return [0, 0];
-      const cand = counts.map((c, i) => (c === min ? i + 1 : 0)).filter(Boolean);
+      const elegibles = (respetar) => counts.map((c, i) => i + 1).filter((i) =>
+        (cupo === 0 || counts[i - 1] < cupo) && !(respetar && otro && Number(gr[`${i}:${otro}`] || 0) > 0));
+      let el = elegibles(true);
+      if (!el.length) el = elegibles(false);
+      if (!el.length) return [0, 0];
+      const min = Math.min(...el.map((i) => counts[i - 1]));
+      const cand = el.filter((i) => counts[i - 1] === min);
       const pick = cand[aleatorio % cand.length];
       kv.set(kConteos, { ...h, [pick]: counts[pick - 1] + 1 });
+      if (g) kv.set(kGrupos, { ...gr, [`${pick}:${g}`]: Number(gr[`${pick}:${g}`] || 0) + 1 });
       kv.set(kAsig, pick);
       return [pick, 1];
     },
