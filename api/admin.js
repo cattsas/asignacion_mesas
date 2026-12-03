@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { redis, MESAS, CUPO, version } = require('./_redis');
+const { redis, MESAS, version } = require('./_redis');
 const { grupoDe } = require('./_reglas');
 
 function claveValida(k) {
@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
         (a.apellido + a.nombre).localeCompare(b.apellido + b.nombre, 'es')),
     }));
     const total = mesas.reduce((s, m) => s + m.personas, 0);
-    return res.json({ mesas, total, cupo: CUPO });
+    return res.json({ mesas, total });
   } catch (e) {
     console.error(e);
     return res.status(500).json({ error: 'error interno' });

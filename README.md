@@ -9,7 +9,6 @@ Reparto balanceado (siempre entre los equipos menos ocupados); si vuelve a escan
    (define `KV_REST_API_URL` y `KV_REST_API_TOKEN`, o `UPSTASH_REDIS_REST_URL/TOKEN`).
 3. Variables de entorno:
    - `ADMIN_KEY` (obligatoria): clave del panel `/admin.html`.
-   - `CUPO_MAX` (opcional): máximo de personas por equipo. Sin valor = 10. `0` = sin límite.
 4. Desplegar (`npx vercel --prod`).
 5. Abrir `/qr.html` en el dominio final e imprimir el QR.
 

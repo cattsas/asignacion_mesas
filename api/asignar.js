@@ -1,11 +1,11 @@
 const crypto = require('crypto');
-const { redis, MESAS, CUPO, version } = require('./_redis');
+const { redis, MESAS, version } = require('./_redis');
 const { norm, grupoDe } = require('./_reglas');
 
 // Atómico: devuelve el equipo existente o elige al azar entre los menos ocupados,
 // descartando los equipos con integrantes del grupo incompatible (ver _reglas.js).
 // KEYS[1]=asignacion  KEYS[2]=hash de conteos  KEYS[3]=hash de grupos ("equipo:grupo" -> cantidad)
-// ARGV[1]=cupo (0 = sin límite)  ARGV[2]=entero aleatorio  ARGV[3]=cantidad de equipos
+// ARGV[1]=sin uso (antes cupo; ya no hay máximo por equipo)  ARGV[2]=entero aleatorio  ARGV[3]=cantidad de equipos
 // ARGV[4]=grupo de la persona ('A', 'B' o '')
 const LUA = `
 local m = redis.call('GET', KEYS[1])
@@ -22,7 +22,7 @@ for i = 1, n do counts[i] = tonumber(redis.call('HGET', KEYS[2], tostring(i)) or
 local function elegibles(respetar)
   local lista = {}
   for i = 1, n do
-    local ok = (cupo == 0 or counts[i] < cupo)
+    local ok = true
     if ok and respetar and otro ~= '' then
       if tonumber(redis.call('HGET', KEYS[3], i .. ':' .. otro) or '0') > 0 then ok = false end
     end
@@ -69,9 +69,8 @@ module.exports = async (req, res) => {
     const [mesa, nueva] = await redis.eval(
       LUA,
       [kAsig, `v${v}:conteos`, `v${v}:grupos`],
-      [CUPO, crypto.randomInt(0, 1_000_000), MESAS, grupoDe(apellido)]
+      [0, crypto.randomInt(0, 1_000_000), MESAS, grupoDe(apellido)]
     );
-    if (!mesa) return res.status(409).json({ error: 'equipos completos' });
     if (Number(nueva) === 1) {
       await redis.hset(`v${v}:personas`, { [token]: JSON.stringify({ nombre, apellido, mesa: Number(mesa) }) });
     }

@@ -41,8 +41,7 @@
         } catch (e) {}
         return mostrar(d.mesa, d.nueva, $('nombre').value.trim() + ' ' + $('apellido').value.trim());
       }
-      if (r.status === 409) $('modal-llenas').showModal();
-      else error('No pudimos asignarte un equipo. Intentá de nuevo.');
+      error('No pudimos asignarte un equipo. Intentá de nuevo.');
     } catch (e) {
       error('Sin conexión. Revisá tu internet e intentá de nuevo.');
     }
@@ -58,7 +57,6 @@
   $('nombre').addEventListener('input', validar);
   $('apellido').addEventListener('input', validar);
   $('btn').addEventListener('click', asignar);
-  $('modal-cerrar').addEventListener('click', () => $('modal-llenas').close());
   validar();
 
   // Los navegadores solo dejan cerrar por script las pestañas abiertas por script:

@@ -56,7 +56,6 @@
     const $ =(id) => document.getElementById(id);
     let key = sessionStorage.getItem('admin_key') || '';
     let timer;
-    const CAPACIDAD = 10; // integrantes por equipo = 100%
     // Los nombres los escriben los invitados: se escapan antes de insertarlos en el HTML.
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -66,12 +65,13 @@
       const d = await r.json();
       $('total').textContent = d.total.toLocaleString('es-AR');
       $('prom').textContent = (d.total / d.mesas.length).toLocaleString('es-AR', { maximumFractionDigits: 1 });
+      const maxP = Math.max(...d.mesas.map((m) => m.personas)); // la barra se mide contra el equipo más numeroso
       $('mesas').innerHTML = d.mesas.map((m) => `
-        <div class="mesa${m.personas >= CAPACIDAD ? ' completa' : ''}">
-          <div class="micro">Equipo${m.personas >= CAPACIDAD ? ' · completo' : ''}</div>
+        <div class="mesa">
+          <div class="micro">Equipo</div>
           <div class="n">${m.mesa}</div>
-          <div class="meta">${m.personas.toLocaleString('es-AR')} / ${CAPACIDAD} personas</div>
-          <div class="bar"><i style="transform:scaleX(${Math.min(1, m.personas / CAPACIDAD)})"></i></div>          <ul class="integrantes">${m.integrantes.length
+          <div class="meta">${m.personas.toLocaleString('es-AR')} personas</div>
+          <div class="bar"><i style="transform:scaleX(${maxP ? m.personas / maxP : 0})"></i></div>          <ul class="integrantes">${m.integrantes.length
             ? m.integrantes.map((p) => `<li><span>${esc(p.apellido)}, ${esc(p.nombre)}</span>
                 <button class="quitar" type="button" data-id="${esc(p.id)}" data-nombre="${esc(p.nombre + ' ' + p.apellido)}"
                   aria-label="Eliminar a ${esc(p.nombre + ' ' + p.apellido)}" title="Eliminar">×</button></li>`).join('')

@@ -22,7 +22,7 @@ function crearFake() {
       const otro = g === 'A' ? 'B' : g === 'B' ? 'A' : '';
       const counts = Array.from({ length: n }, (_, i) => Number(h[i + 1] || 0));
       const elegibles = (respetar) => counts.map((c, i) => i + 1).filter((i) =>
-        (cupo === 0 || counts[i - 1] < cupo) && !(respetar && otro && Number(gr[`${i}:${otro}`] || 0) > 0));
+        !(respetar && otro && Number(gr[`${i}:${otro}`] || 0) > 0));
       let el = elegibles(true);
       if (!el.length) el = elegibles(false);
       if (!el.length) return [0, 0];
@@ -51,8 +51,4 @@ async function version() {
   return Number((await redis.get('ver')) || 0);
 }
 
-// Máximo de personas por equipo. Por defecto 10; CUPO_MAX=0 desactiva el límite.
-const n = Number(process.env.CUPO_MAX);
-const CUPO = process.env.CUPO_MAX === undefined || process.env.CUPO_MAX === '' || Number.isNaN(n) ? 10 : n;
-
-module.exports = { redis, MESAS, CUPO, version };
+module.exports = { redis, MESAS, version };
